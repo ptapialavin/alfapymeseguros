@@ -198,37 +198,41 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ==========================================================================
      5. ENVÍO DE SOLICITUDES
      --------------------------------------------------------------------------
-     Este sitio es estático (sin backend), así que por defecto la solicitud se
-     envía preparando un correo (mailto:) hacia el correo de contacto del sitio
-     (el mismo que aparece en el footer / content.json -> site.email).
-
-     Si más adelante se conecta un servicio de formularios (Formspree, Getform,
-     un endpoint propio, etc.), basta con poner su URL en FORM_ENDPOINT: las
-     solicitudes se enviarán por POST (JSON) y el mailto deja de usarse.
+     Cada solicitud (cotizar, contacto, inspección) se guarda en la base de
+     datos propia del sitio (/api/mensajes) para que aparezca en el panel de
+     administración, como un mini-CRM. Si por algún motivo esa llamada falla
+     (sin conexión, servidor caído, etc.), como respaldo se abre igual un
+     correo (mailto:) hacia el correo de contacto del sitio, para no perder
+     la solicitud.
      ========================================================================== */
-  const FORM_ENDPOINT = '';
-
   function correoDeContacto() {
     const link = document.querySelector('.js-email-link');
     const href = link ? link.getAttribute('href') || '' : '';
     return href.replace(/^mailto:/i, '') || 'alfapymes@gmail.com';
   }
 
-  // datos: array de [etiqueta, valor]. Devuelve 'endpoint' o 'mailto'.
-  async function enviarSolicitud(asunto, datos) {
-    if (FORM_ENDPOINT) {
-      const res = await fetch(FORM_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ asunto, ...Object.fromEntries(datos) }),
-      });
-      if (!res.ok) throw new Error('No se pudo enviar la solicitud');
-      return 'endpoint';
-    }
+  function abrirMailto(asunto, datos) {
     const cuerpo = datos.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('\n');
     window.location.href =
       `mailto:${correoDeContacto()}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
-    return 'mailto';
+  }
+
+  // tipo: 'cotizacion' | 'contacto' | 'inspeccion'. datos: array de [etiqueta, valor].
+  // Devuelve 'endpoint' o 'mailto' según cuál haya funcionado.
+  async function enviarSolicitud(tipo, asunto, datos) {
+    try {
+      const res = await fetch('/api/mensajes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ tipo, asunto, datos }),
+      });
+      if (!res.ok) throw new Error('No se pudo guardar la solicitud');
+      return 'endpoint';
+    } catch (err) {
+      console.warn('No se pudo guardar la solicitud en el servidor, se usa mailto de respaldo.', err);
+      abrirMailto(asunto, datos);
+      return 'mailto';
+    }
   }
 
   const TEXTO_EXITO = {
@@ -313,6 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
       titulo: 'Cotizar seguro de Hogar',
       bajada: 'Completa tus datos y te mostramos opciones de varias compañías.',
       asunto: 'Cotización Hogar',
+      tipo: 'cotizacion',
       campos: [
         { id: 'nombre', etiqueta: 'Nombre completo', obligatorio: true, placeholder: 'Tu nombre' },
         { id: 'rut', etiqueta: 'Rut', obligatorio: true, validar: 'rut', placeholder: '12.345.678-9' },
@@ -334,6 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
       titulo: 'Cotizar seguro de Vehículo',
       bajada: 'Completa tus datos y te mostramos opciones de varias compañías.',
       asunto: 'Cotización Vehículo',
+      tipo: 'cotizacion',
       campos: [
         { id: 'persona', etiqueta: 'Persona', tipo: 'select', obligatorio: true, opciones: ['Natural', 'Jurídica'] },
         { id: 'nombre', etiqueta: 'Nombre completo', obligatorio: true, placeholder: 'Tu nombre' },
@@ -354,6 +360,7 @@ document.addEventListener('DOMContentLoaded', () => {
       titulo: 'Cotizar seguro para Pymes',
       bajada: 'Cuéntanos de tu negocio y te mostramos opciones de varias compañías.',
       asunto: 'Cotización Pymes',
+      tipo: 'cotizacion',
       campos: [
         { id: 'persona', etiqueta: 'Persona', tipo: 'select', obligatorio: true, opciones: ['Natural', 'Jurídica'] },
         { id: 'nombre', etiqueta: 'Nombre completo', obligatorio: true, placeholder: 'Tu nombre' },
@@ -385,6 +392,7 @@ document.addEventListener('DOMContentLoaded', () => {
       titulo: 'Cotizar Ramos varios',
       bajada: 'Cuéntanos qué necesitas y te mostramos opciones de varias compañías.',
       asunto: 'Cotización Ramos varios',
+      tipo: 'cotizacion',
       campos: [
         { id: 'tipo-seguro', etiqueta: '¿Qué tipo de seguro necesitas?', obligatorio: true, ancho: 'completo', placeholder: 'Ej: vida, salud, viaje, accidentes personales...' },
         { id: 'persona', etiqueta: 'Persona', tipo: 'select', obligatorio: true, opciones: ['Natural', 'Jurídica'] },
@@ -398,6 +406,7 @@ document.addEventListener('DOMContentLoaded', () => {
       titulo: 'Formulario de contacto',
       bajada: 'Escríbenos y te respondemos a la brevedad.',
       asunto: 'Contacto desde el sitio web',
+      tipo: 'contacto',
       campos: [
         { id: 'nombre', etiqueta: 'Nombre completo', obligatorio: true, placeholder: 'Tu nombre' },
         { id: 'telefono', etiqueta: 'Teléfono', tipo: 'tel', obligatorio: true, placeholder: '+56 9 ....' },
@@ -536,7 +545,7 @@ document.addEventListener('DOMContentLoaded', () => {
       modalSubmit.disabled = true;
       modalSubmit.textContent = 'Enviando...';
       try {
-        const modo = await enviarSolicitud(formularioActivo.asunto, datos);
+        const modo = await enviarSolicitud(formularioActivo.tipo, formularioActivo.asunto, datos);
         document.getElementById('modal-form-success-text').textContent = textoExito(modo);
         modalForm.hidden = true;
         modalExito.hidden = false;
@@ -578,7 +587,7 @@ document.addEventListener('DOMContentLoaded', () => {
       submitBtn.disabled = true;
       submitBtn.textContent = 'Enviando...';
       try {
-        const modo = await enviarSolicitud('Solicitud de inspección de vehículo', datos);
+        const modo = await enviarSolicitud('inspeccion', 'Solicitud de inspección de vehículo', datos);
         const texto = document.getElementById('inspection-success-text');
         if (texto) texto.textContent = modo === 'mailto'
           ? textoExito('mailto')

@@ -15,6 +15,12 @@ quedan publicados de inmediato, sin descargar ni subir archivos a mano.
 - **Panel admin:** `/admin` — pantalla de login y luego el mismo formulario de
   siempre, pero el botón "Guardar y publicar" escribe directo en la base de
   datos a través de la API.
+- **Solicitudes recibidas (mini-CRM):** los formularios públicos del sitio
+  (cotizar, contacto, inspección) guardan cada envío en la base de datos
+  (`POST /api/mensajes`, sin login) y aparecen en el panel bajo "Solicitudes
+  recibidas", con un estado editable (Nuevo / En gestión / Cerrado). Si por
+  algún motivo no se pudiera guardar (sin conexión, servidor caído), el sitio
+  cae de respaldo a abrir un correo (`mailto:`) para no perder la solicitud.
 
 ## Desarrollo local
 

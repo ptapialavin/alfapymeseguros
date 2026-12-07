@@ -72,6 +72,24 @@
           <button id="btn-save" class="btn btn-primary" type="button">Guardar y publicar</button>
         </div>
 
+        <!-- ============ SOLICITUDES RECIBIDAS (MINI-CRM) ============ -->
+        <section class="admin-section">
+          <h2>Solicitudes recibidas <span id="mensajes-badge" class="mensajes-badge" hidden>0</span></h2>
+          <p class="hint">Cotizaciones, mensajes de contacto e inspecciones que han enviado los visitantes del sitio.</p>
+
+          <div class="mensajes-tabs">
+            <button type="button" class="mensajes-tab is-active" data-filtro="todos">Todos</button>
+            <button type="button" class="mensajes-tab" data-filtro="cotizacion">Cotizaciones</button>
+            <button type="button" class="mensajes-tab" data-filtro="contacto">Contacto</button>
+            <button type="button" class="mensajes-tab" data-filtro="inspeccion">Inspección</button>
+            <button type="button" id="btn-refrescar-mensajes" class="btn btn-outline btn-sm mensajes-refrescar">Actualizar</button>
+          </div>
+
+          <div id="mensajes-lista" class="mensajes-lista">
+            <p class="mensajes-vacio">Cargando…</p>
+          </div>
+        </section>
+
         <!-- ============ DATOS GENERALES ============ -->
         <section class="admin-section">
           <h2>Datos generales</h2>

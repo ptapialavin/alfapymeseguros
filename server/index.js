@@ -10,6 +10,7 @@ const rateLimit = require('express-rate-limit');
 const prisma = require('./prisma');
 const { firmarToken, requireAuth } = require('./auth');
 const { validarContenido } = require('./validarContenido');
+const { validarMensaje, ESTADOS_VALIDOS } = require('./validarMensaje');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -43,6 +44,17 @@ const loginLimiter = rateLimit({
   message: { error: 'Demasiados intentos. Espera unos minutos e intenta de nuevo.' },
 });
 
+// Limita los envíos del formulario público para que no se use el endpoint
+// para spamear la base de datos. Es más permisivo que el de login porque acá
+// sí se espera tráfico normal de visitantes.
+const mensajeLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Demasiadas solicitudes. Espera unos minutos e intenta de nuevo.' },
+});
+
 // --- Contenido público -----------------------------------------------------
 // El sitio (content-loader.js) consulta esto en vez del content.json estático.
 app.get('/api/content', async (req, res) => {
@@ -54,6 +66,60 @@ app.get('/api/content', async (req, res) => {
   } catch (err) {
     console.error('Error leyendo contenido:', err);
     res.status(500).json({ error: 'Error interno al leer el contenido' });
+  }
+});
+
+// --- Mensajes de los formularios del sitio (público para recibir, protegido
+// para listar/gestionar) -----------------------------------------------------
+app.post('/api/mensajes', mensajeLimiter, async (req, res) => {
+  const errorValidacion = validarMensaje(req.body);
+  if (errorValidacion) {
+    return res.status(400).json({ error: `Datos inválidos: ${errorValidacion}` });
+  }
+
+  try {
+    const mensaje = await prisma.mensaje.create({
+      data: { tipo: req.body.tipo, asunto: req.body.asunto, datos: req.body.datos },
+    });
+    res.status(201).json({ ok: true, id: mensaje.id });
+  } catch (err) {
+    console.error('Error guardando mensaje:', err);
+    res.status(500).json({ error: 'Error interno al guardar el mensaje' });
+  }
+});
+
+app.get('/api/admin/mensajes', requireAuth, async (req, res) => {
+  try {
+    const mensajes = await prisma.mensaje.findMany({ orderBy: { createdAt: 'desc' } });
+    res.set('Cache-Control', 'no-store');
+    res.json(mensajes);
+  } catch (err) {
+    console.error('Error leyendo mensajes:', err);
+    res.status(500).json({ error: 'Error interno al leer los mensajes' });
+  }
+});
+
+app.patch('/api/admin/mensajes/:id', requireAuth, async (req, res) => {
+  if (!ESTADOS_VALIDOS.includes(req.body?.estado)) {
+    return res.status(400).json({ error: `"estado" debe ser uno de: ${ESTADOS_VALIDOS.join(', ')}` });
+  }
+  try {
+    const mensaje = await prisma.mensaje.update({
+      where: { id: req.params.id },
+      data: { estado: req.body.estado },
+    });
+    res.json(mensaje);
+  } catch (err) {
+    res.status(404).json({ error: 'Mensaje no encontrado' });
+  }
+});
+
+app.delete('/api/admin/mensajes/:id', requireAuth, async (req, res) => {
+  try {
+    await prisma.mensaje.delete({ where: { id: req.params.id } });
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(404).json({ error: 'Mensaje no encontrado' });
   }
 });
 

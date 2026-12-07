@@ -181,6 +181,140 @@
     mostrarToast('Cambios descartados.');
   }
 
+  // ---------- mensajes (mini-CRM) ----------
+  const TIPO_LABEL = { cotizacion: 'Cotización', contacto: 'Contacto', inspeccion: 'Inspección' };
+  const ESTADO_LABEL = { nuevo: 'Nuevo', gestion: 'En gestión', cerrado: 'Cerrado' };
+  let mensajesCache = [];
+  let filtroActivo = 'todos';
+
+  function escaparHtml(valor) {
+    const div = document.createElement('div');
+    div.textContent = valor;
+    return div.innerHTML;
+  }
+
+  function formatearFecha(iso) {
+    try {
+      return new Date(iso).toLocaleString('es-CL', { dateStyle: 'medium', timeStyle: 'short' });
+    } catch (e) {
+      return iso;
+    }
+  }
+
+  function actualizarBadgeMensajes() {
+    const badge = document.getElementById('mensajes-badge');
+    const nuevos = mensajesCache.filter((m) => m.estado === 'nuevo').length;
+    if (nuevos > 0) {
+      badge.textContent = String(nuevos);
+      badge.hidden = false;
+    } else {
+      badge.hidden = true;
+    }
+  }
+
+  function renderizarMensajes() {
+    const cont = document.getElementById('mensajes-lista');
+    const lista = filtroActivo === 'todos' ? mensajesCache : mensajesCache.filter((m) => m.tipo === filtroActivo);
+
+    if (lista.length === 0) {
+      cont.innerHTML = '<p class="mensajes-vacio">No hay solicitudes en esta categoría todavía.</p>';
+      return;
+    }
+
+    cont.innerHTML = lista.map((m) => {
+      const filas = (m.datos || []).map(([etiqueta, valor]) =>
+        `<div><dt>${escaparHtml(etiqueta)}</dt><dd>${escaparHtml(valor)}</dd></div>`
+      ).join('');
+      return `
+        <article class="mensaje-card estado-${m.estado}" data-id="${m.id}">
+          <div class="mensaje-card-header">
+            <div class="mensaje-card-titulos">
+              <span class="mensaje-tipo-badge">${TIPO_LABEL[m.tipo] || m.tipo}</span>
+              <h3>${escaparHtml(m.asunto)}</h3>
+            </div>
+            <span class="mensaje-fecha">${formatearFecha(m.createdAt)}</span>
+          </div>
+          <dl class="mensaje-datos">${filas}</dl>
+          <div class="mensaje-card-footer">
+            <select class="mensaje-estado-select" data-id="${m.id}">
+              <option value="nuevo"${m.estado === 'nuevo' ? ' selected' : ''}>${ESTADO_LABEL.nuevo}</option>
+              <option value="gestion"${m.estado === 'gestion' ? ' selected' : ''}>${ESTADO_LABEL.gestion}</option>
+              <option value="cerrado"${m.estado === 'cerrado' ? ' selected' : ''}>${ESTADO_LABEL.cerrado}</option>
+            </select>
+            <button type="button" class="btn btn-outline btn-sm btn-eliminar-mensaje" data-id="${m.id}">Eliminar</button>
+          </div>
+        </article>`;
+    }).join('');
+  }
+
+  async function cargarMensajes() {
+    const cont = document.getElementById('mensajes-lista');
+    try {
+      const res = await apiFetch('/api/admin/mensajes', { cache: 'no-store' });
+      if (!res.ok) throw new Error('No se pudieron cargar las solicitudes.');
+      mensajesCache = await res.json();
+      actualizarBadgeMensajes();
+      renderizarMensajes();
+    } catch (err) {
+      cont.innerHTML = `<p class="mensajes-vacio">${escaparHtml(err.message || 'Error al cargar las solicitudes.')}</p>`;
+    }
+  }
+
+  async function cambiarEstadoMensaje(id, estado) {
+    try {
+      const res = await apiFetch(`/api/admin/mensajes/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ estado }),
+      });
+      if (!res.ok) throw new Error('No se pudo actualizar el estado.');
+      const actualizado = await res.json();
+      mensajesCache = mensajesCache.map((m) => (m.id === id ? actualizado : m));
+      actualizarBadgeMensajes();
+      renderizarMensajes();
+    } catch (err) {
+      mostrarToast(err.message || 'Error al actualizar.', 'error');
+    }
+  }
+
+  async function eliminarMensaje(id) {
+    if (!confirm('¿Eliminar esta solicitud? No se puede deshacer.')) return;
+    try {
+      const res = await apiFetch(`/api/admin/mensajes/${id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('No se pudo eliminar.');
+      mensajesCache = mensajesCache.filter((m) => m.id !== id);
+      actualizarBadgeMensajes();
+      renderizarMensajes();
+      mostrarToast('Solicitud eliminada.');
+    } catch (err) {
+      mostrarToast(err.message || 'Error al eliminar.', 'error');
+    }
+  }
+
+  function inicializarMensajesUI() {
+    document.querySelectorAll('.mensajes-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        filtroActivo = tab.getAttribute('data-filtro');
+        document.querySelectorAll('.mensajes-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
+        renderizarMensajes();
+      });
+    });
+
+    document.getElementById('btn-refrescar-mensajes').addEventListener('click', cargarMensajes);
+
+    document.getElementById('mensajes-lista').addEventListener('change', (ev) => {
+      if (ev.target.matches('.mensaje-estado-select')) {
+        cambiarEstadoMensaje(ev.target.getAttribute('data-id'), ev.target.value);
+      }
+    });
+
+    document.getElementById('mensajes-lista').addEventListener('click', (ev) => {
+      if (ev.target.matches('.btn-eliminar-mensaje')) {
+        eliminarMensaje(ev.target.getAttribute('data-id'));
+      }
+    });
+  }
+
   // ---------- login ----------
   async function manejarLogin(ev) {
     ev.preventDefault();
@@ -222,6 +356,7 @@
     try {
       await cargarEstadoInicial();
       mostrarLogin(false);
+      cargarMensajes();
     } catch (err) {
       mostrarLogin(true);
       document.getElementById('login-error').textContent =
@@ -240,6 +375,8 @@
     document.getElementById('btn-preview').addEventListener('click', previsualizar);
     document.getElementById('btn-save').addEventListener('click', guardarYPublicar);
     document.getElementById('btn-reset').addEventListener('click', descartarBorrador);
+
+    inicializarMensajesUI();
 
     if (getToken()) {
       iniciarApp();

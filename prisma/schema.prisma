@@ -27,3 +27,17 @@ model SiteContent {
   data      Json
   updatedAt DateTime @updatedAt
 }
+
+// Cada envío de los formularios públicos (cotizar, contacto, inspección)
+// queda guardado aquí para que el cliente los vea y gestione en el panel
+// (como un mini-CRM), sin depender de que el correo del visitante
+// (mailto:) se haya abierto correctamente.
+model Mensaje {
+  id        String   @id @default(cuid())
+  tipo      String // 'cotizacion' | 'contacto' | 'inspeccion'
+  asunto    String // p.ej. "Cotización Hogar", "Contacto desde el sitio web"
+  datos     Json // [[etiqueta, valor], ...] con los campos que llenó el visitante
+  estado    String   @default("nuevo") // 'nuevo' | 'gestion' | 'cerrado'
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

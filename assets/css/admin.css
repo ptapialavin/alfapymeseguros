@@ -149,6 +149,66 @@ body.admin-body {
 
 .btn-sm { padding: 8px 14px; font-size: 0.82rem; }
 
+/* ============ SOLICITUDES RECIBIDAS (MINI-CRM) ============ */
+.mensajes-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 22px; height: 22px; padding: 0 6px; margin-left: 6px;
+  border-radius: 999px; background: #b3261e; color: #fff;
+  font-size: 0.74rem; font-weight: 700; vertical-align: middle;
+}
+
+.mensajes-tabs {
+  display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  margin-bottom: 18px;
+}
+.mensajes-tab {
+  border: 1px solid var(--color-border); background: var(--color-bg-alt);
+  color: var(--color-text-light); padding: 7px 14px; border-radius: 999px;
+  font-size: 0.84rem; font-weight: 600; cursor: pointer;
+}
+.mensajes-tab.is-active { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.mensajes-refrescar { margin-left: auto; }
+
+.mensajes-lista { display: flex; flex-direction: column; gap: 14px; }
+.mensajes-vacio { color: var(--color-text-light); font-size: 0.9rem; padding: 10px 0; }
+
+.mensaje-card {
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 16px 18px;
+}
+.mensaje-card.estado-nuevo { border-left-color: #b3261e; }
+.mensaje-card.estado-gestion { border-left-color: #a5461c; }
+.mensaje-card.estado-cerrado { border-left-color: #2e7d32; opacity: 0.75; }
+
+.mensaje-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+}
+.mensaje-card-titulos { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mensaje-card h3 { font-size: 0.98rem; margin: 0; }
+.mensaje-tipo-badge {
+  font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.02em; padding: 3px 9px; border-radius: 999px;
+  background: var(--color-primary-light); color: var(--color-primary-dark);
+}
+.mensaje-fecha { font-size: 0.8rem; color: var(--color-text-light); }
+
+.mensaje-datos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 20px; margin: 10px 0; }
+.mensaje-datos div { font-size: 0.86rem; }
+.mensaje-datos dt { color: var(--color-text-light); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.02em; }
+.mensaje-datos dd { margin: 0; color: var(--color-text); word-break: break-word; }
+
+.mensaje-card-footer {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-border);
+}
+.mensaje-estado-select {
+  padding: 7px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+  font-family: inherit; font-size: 0.85rem; background: #fff; color: var(--color-text);
+}
+
 /* ============ PANTALLA DE LOGIN ============ */
 .login-screen {
   min-height: 100vh;
