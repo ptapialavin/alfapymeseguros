@@ -20,6 +20,15 @@ function validarCompania(c, i) {
   return null;
 }
 
+function validarFaq(f, i) {
+  if (typeof f !== 'object' || f === null) {
+    return `faqs[${i}] debe ser un objeto`;
+  }
+  if (!esTextoCorto(f.pregunta, 300)) return `faqs[${i}].pregunta inválida`;
+  if (!esTextoCorto(f.respuesta, 3000)) return `faqs[${i}].respuesta inválida`;
+  return null;
+}
+
 function validarContenido(data) {
   if (typeof data !== 'object' || data === null) return 'El contenido debe ser un objeto';
 
@@ -39,6 +48,12 @@ function validarContenido(data) {
   if (!Array.isArray(data.companias)) return 'Falta "companias" (debe ser un arreglo)';
   for (let i = 0; i < data.companias.length; i++) {
     const err = validarCompania(data.companias[i], i);
+    if (err) return err;
+  }
+
+  if (!Array.isArray(data.faqs)) return 'Falta "faqs" (debe ser un arreglo)';
+  for (let i = 0; i < data.faqs.length; i++) {
+    const err = validarFaq(data.faqs[i], i);
     if (err) return err;
   }
 

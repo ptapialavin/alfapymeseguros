@@ -21,8 +21,15 @@
     const partes = ruta.split('.');
     let cur = obj;
     for (let i = 0; i < partes.length - 1; i++) {
-      cur = cur[partes[i]];
-      if (cur === undefined) return;
+      const clave = partes[i];
+      if (cur[clave] === undefined) {
+        // Si falta un tramo intermedio (p.ej. una sección nueva que la base
+        // de datos todavía no tenía), se crea para no perder el valor en
+        // silencio. Un índice siguiente es numérico -> arreglo; si no, objeto.
+        const siguiente = partes[i + 1];
+        cur[clave] = /^\d+$/.test(siguiente) ? [] : {};
+      }
+      cur = cur[clave];
     }
     cur[partes[partes.length - 1]] = valor;
   }

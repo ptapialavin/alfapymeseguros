@@ -49,5 +49,31 @@
       "pagarUrl": "https://seguros.rentanacional.cl/pago-en-linea/",
       "siniestroUrl": "https://seguros.rentanacional.cl/denuncia-de-siniestro/"
     }
+  ],
+  "faqs": [
+    {
+      "pregunta": "¿Cómo declaro un siniestro?",
+      "respuesta": "Hazlo directamente desde la sección Acceso directo por compañía, en el link \"Declarar siniestro\". Si tienes problemas, escríbenos por WhatsApp y te acompañamos en la gestión."
+    },
+    {
+      "pregunta": "¿Sirve mi seguro de vehículo (u otro) si el propietario cambia?",
+      "respuesta": "Los seguros de bienes, de cualquier tipo, solo cubren al asegurado o beneficiarios, quienes son los propietarios. En caso de que este cambie, por venta o traspaso, y haya un siniestro, la compañía NO pagará. En el caso de seguros de vida o salud, el mecanismo es distinto."
+    },
+    {
+      "pregunta": "¿Qué es el PAT/PAC y por qué me conviene?",
+      "respuesta": "Es el pago automático de tu póliza, con cargo a tu cuenta corriente (PAC) o tarjeta de crédito (PAT). Generalmente, los precios pactados con este tipo de pago son más bajos que con aviso de cobranza o pago mensual en línea, en el sitio de pago de cada compañía o directo en sucursal. El pago PAT o PAC es más seguro, ya que se evitan atrasos y la posible pérdida de cobertura por no pago."
+    },
+    {
+      "pregunta": "¿Puedo cotizar sin comprometerme a contratar?",
+      "respuesta": "Te asesoramos sin costo ni compromiso. Te mostramos las mejores opciones frente a la competencia. Si ésta nos llegara a superar, te recomendamos lo que realmente es lo mejor para ti. ¡Tú decides!"
+    },
+    {
+      "pregunta": "Si tengo otro tipo de duda… ¿puedo contactarlos?",
+      "respuesta": "El mundo de los seguros resulta ser confuso y muchas veces engorroso. La asesoría que ofrecemos es completa y sin costo. Escríbenos por WhatsApp y te ayudamos a resolver directamente, sin que tengas que perder tiempo contactando a la compañía mediante formularios y correos que nunca se responden."
+    },
+    {
+      "pregunta": "¿Cómo funciona el tema \"GPS\"?",
+      "respuesta": "El GPS es un equipo que la compañía debe entregar gratuitamente por ley al contratar un seguro de vehículo; sin embargo, el servicio del GPS NO es gratuito y debe ser pagado por el asegurado según los distintos planes ofrecidos por empresas externas asociadas. Si no recibes el dispositivo en los días posteriores a la contratación, debes solicitarlo a tu corredor o directamente a la aseguradora."
+    }
   ]
 }
