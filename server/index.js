@@ -16,6 +16,14 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const ROOT = path.join(__dirname, '..');
 
+// Detrás del proxy de Render hay que confiar en X-Forwarded-For; si no, el
+// rate limit vería la IP del proxy para todos los visitantes.
+app.set('trust proxy', 1);
+
+// Endpoint liviano para el monitor de uptime (no toca la base de datos, así
+// Neon puede suspenderse cuando no hay tráfico real).
+app.get('/healthz', (req, res) => res.type('text').send('ok'));
+
 // --- Seguridad base -------------------------------------------------------
 app.use(
   helmet({
