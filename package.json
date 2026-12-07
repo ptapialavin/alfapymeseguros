@@ -10,6 +10,7 @@
     "prisma:migrate": "prisma migrate deploy",
     "prisma:migrate:dev": "prisma migrate dev",
     "seed": "node server/seed.js",
+    "reset-admin": "node server/reset-admin-password.js",
     "postinstall": "prisma generate"
   },
   "dependencies": {
