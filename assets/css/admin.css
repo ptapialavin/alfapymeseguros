@@ -92,15 +92,18 @@ body.admin-body {
 }
 .admin-field input[type="text"],
 .admin-field input[type="url"],
+.admin-field input[type="email"],
+.admin-field input[type="password"],
 .admin-field textarea {
   width: 100%;
-  padding: 10px 12px;
+  padding: 12px 14px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   font-family: inherit;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
   color: var(--color-text);
   background: var(--color-bg-alt);
+  box-sizing: border-box;
 }
 .admin-field input:focus, .admin-field textarea:focus {
   outline: 2px solid var(--color-primary);
