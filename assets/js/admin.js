@@ -368,6 +368,16 @@
     document.getElementById('login-form').addEventListener('submit', manejarLogin);
     document.getElementById('btn-logout').addEventListener('click', cerrarSesion);
 
+    const btnVer = document.getElementById('btn-ver-password');
+    const inputPass = document.getElementById('login-password');
+    btnVer.addEventListener('click', () => {
+      const mostrar = inputPass.type === 'password';
+      inputPass.type = mostrar ? 'text' : 'password';
+      btnVer.classList.toggle('visible', mostrar);
+      btnVer.setAttribute('aria-pressed', String(mostrar));
+      btnVer.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    });
+
     document.querySelectorAll('[data-path]').forEach((input) => {
       input.addEventListener('input', () => actualizarPreview(input));
     });
