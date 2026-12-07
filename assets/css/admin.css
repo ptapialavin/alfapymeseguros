@@ -9,6 +9,14 @@ body.admin-body {
   padding-bottom: 80px;
 }
 
+/* El atributo HTML "hidden" solo gana si ninguna regla de este archivo le
+   fija su propio "display" al mismo elemento (p.ej. .login-screen usa
+   display:flex). Esta regla, al ir después, asegura que "hidden" siempre
+   gane y el elemento realmente desaparezca. */
+[hidden] {
+  display: none !important;
+}
+
 .admin-header {
   background: #fff;
   border-bottom: 1px solid var(--color-border);
