@@ -73,12 +73,23 @@
       try {
         return { data: JSON.parse(borrador), esBorrador: true };
       } catch (e) {
-        /* borrador corrupto, se ignora y se sigue con content.json */
+        /* borrador corrupto, se ignora y se sigue con el contenido publicado */
       }
     }
-    const res = await fetch('./content.json', { cache: 'no-store' });
-    if (!res.ok) throw new Error('No se pudo leer content.json');
-    return { data: await res.json(), esBorrador: false };
+    // El contenido publicado vive en la base de datos y se sirve desde la
+    // propia app (panel admin con login). Si por algún motivo la API no
+    // responde, se intenta con el content.json estático como respaldo para
+    // que el sitio nunca quede en blanco.
+    try {
+      const res = await fetch('/api/content', { cache: 'no-store' });
+      if (!res.ok) throw new Error('API /api/content no disponible');
+      return { data: await res.json(), esBorrador: false };
+    } catch (errApi) {
+      console.warn('content-loader: /api/content falló, usando content.json de respaldo.', errApi);
+      const res = await fetch('./content.json', { cache: 'no-store' });
+      if (!res.ok) throw new Error('No se pudo leer content.json de respaldo');
+      return { data: await res.json(), esBorrador: false };
+    }
   }
 
   function mostrarAvisoBorrador() {

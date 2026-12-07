@@ -1,0 +1,134 @@
+require('dotenv').config();
+
+const fs = require('fs');
+const path = require('path');
+const express = require('express');
+const helmet = require('helmet');
+const bcrypt = require('bcryptjs');
+const rateLimit = require('express-rate-limit');
+
+const prisma = require('./prisma');
+const { firmarToken, requireAuth } = require('./auth');
+const { validarContenido } = require('./validarContenido');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const ROOT = path.join(__dirname, '..');
+
+// --- Seguridad base -------------------------------------------------------
+app.use(
+  helmet({
+    // El sitio carga Google Fonts e imágenes propias; una CSP por defecto
+    // muy estricta rompería eso, así que se relaja solo lo necesario.
+    contentSecurityPolicy: {
+      directives: {
+        ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+        'script-src': ["'self'"],
+        'style-src': ["'self'", 'https://fonts.googleapis.com', "'unsafe-inline'"],
+        'font-src': ["'self'", 'https://fonts.gstatic.com'],
+        'img-src': ["'self'", 'data:', 'https:'],
+      },
+    },
+  })
+);
+app.use(express.json({ limit: '1mb' }));
+
+// Limita intentos de login para dificultar fuerza bruta sobre la contraseña
+// del cliente.
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Demasiados intentos. Espera unos minutos e intenta de nuevo.' },
+});
+
+// --- Contenido público -----------------------------------------------------
+// El sitio (content-loader.js) consulta esto en vez del content.json estático.
+app.get('/api/content', async (req, res) => {
+  try {
+    const row = await prisma.siteContent.findUnique({ where: { id: 1 } });
+    if (!row) return res.status(404).json({ error: 'Sin contenido publicado' });
+    res.set('Cache-Control', 'no-store');
+    res.json(row.data);
+  } catch (err) {
+    console.error('Error leyendo contenido:', err);
+    res.status(500).json({ error: 'Error interno al leer el contenido' });
+  }
+});
+
+// --- Login -------------------------------------------------------------
+app.post('/api/auth/login', loginLimiter, async (req, res) => {
+  const { email, password } = req.body || {};
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ error: 'Email y contraseña son obligatorios' });
+  }
+
+  const usuario = await prisma.adminUser.findUnique({ where: { email: email.toLowerCase().trim() } });
+  if (!usuario) {
+    return res.status(401).json({ error: 'Credenciales incorrectas' });
+  }
+
+  const ok = await bcrypt.compare(password, usuario.passwordHash);
+  if (!ok) {
+    return res.status(401).json({ error: 'Credenciales incorrectas' });
+  }
+
+  const token = firmarToken(usuario);
+  res.json({ token, email: usuario.email });
+});
+
+// Permite al panel verificar si el token guardado en el navegador sigue
+// siendo válido al recargar la página, sin reintentar login.
+app.get('/api/auth/me', requireAuth, (req, res) => {
+  res.json({ email: req.usuario.email });
+});
+
+// --- Edición de contenido (protegida) --------------------------------------
+app.put('/api/admin/content', requireAuth, async (req, res) => {
+  const errorValidacion = validarContenido(req.body);
+  if (errorValidacion) {
+    return res.status(400).json({ error: `Contenido inválido: ${errorValidacion}` });
+  }
+
+  try {
+    const row = await prisma.siteContent.upsert({
+      where: { id: 1 },
+      update: { data: req.body },
+      create: { id: 1, data: req.body },
+    });
+
+    // Mejor esfuerzo: deja también una copia en disco como respaldo estático
+    // (usada por content-loader.js solo si /api/content llegara a fallar).
+    // Si esto falla no debe impedir que el guardado real (en la BD) se reporte
+    // como exitoso.
+    try {
+      fs.writeFileSync(
+        path.join(ROOT, 'content.json'),
+        JSON.stringify(req.body, null, 2)
+      );
+    } catch (errDisco) {
+      console.warn('No se pudo escribir el respaldo content.json en disco:', errDisco);
+    }
+
+    res.json({ ok: true, updatedAt: row.updatedAt });
+  } catch (err) {
+    console.error('Error guardando contenido:', err);
+    res.status(500).json({ error: 'Error interno al guardar el contenido' });
+  }
+});
+
+// --- Archivos estáticos (sitio público + panel admin) ----------------------
+app.use(express.static(ROOT, { extensions: ['html'] }));
+
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(ROOT, 'admin.html'));
+});
+
+app.get('/', (req, res) => {
+  res.sendFile(path.join(ROOT, 'index.html'));
+});
+
+app.listen(PORT, () => {
+  console.log(`Alfapymes escuchando en el puerto ${PORT}`);
+});

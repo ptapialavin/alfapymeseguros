@@ -1,0 +1,29 @@
+// Esquema de base de datos — Alfapymes
+// Usa Postgres (recomendado: Neon, plan gratuito) a través de DATABASE_URL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Un solo usuario administrador (el cliente). Si en el futuro se necesitan
+// varios usuarios, este modelo ya está listo para eso.
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Fila única (id = 1) que guarda todo el contenido editable del sitio como
+// JSON, con la misma forma que el content.json original.
+model SiteContent {
+  id        Int      @id @default(1)
+  data      Json
+  updatedAt DateTime @updatedAt
+}

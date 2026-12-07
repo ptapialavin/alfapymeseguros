@@ -134,9 +134,43 @@ body.admin-body {
   position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
   background: var(--color-text); color: #fff; padding: 12px 20px; border-radius: var(--radius-sm);
   font-size: 0.88rem; opacity: 0; pointer-events: none; transition: all 0.25s ease;
-  box-shadow: var(--shadow-md); z-index: 200;
+  box-shadow: var(--shadow-md); z-index: 200; max-width: 90vw; text-align: center;
 }
 .admin-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.admin-toast.is-error { background: #b3261e; }
+
+.btn-sm { padding: 8px 14px; font-size: 0.82rem; }
+
+/* ============ PANTALLA DE LOGIN ============ */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-bg-alt);
+  padding: 20px;
+}
+.login-card {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 36px 32px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+.login-logo { height: 40px; margin: 0 auto 18px; display: block; }
+.login-card h1 { font-size: 1.15rem; margin-bottom: 6px; }
+.login-card .hint { font-size: 0.88rem; color: var(--color-text-light); margin-bottom: 22px; }
+.login-card .admin-field { text-align: left; }
+.login-error {
+  display: block;
+  min-height: 1.2em;
+  color: #b3261e;
+  font-size: 0.84rem;
+  margin-bottom: 10px;
+}
 
 @media (max-width: 640px) {
   .grid-2 { grid-template-columns: 1fr; }
