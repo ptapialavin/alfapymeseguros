@@ -210,28 +210,39 @@ body.admin-body {
 }
 
 /* ============ PANTALLA DE LOGIN ============ */
+/* Mismo esquema que el panel de Código Simple (fondo oscuro + tarjeta clara
+   alineada a la izquierda), pero con los colores propios de Alfapymes. */
 .login-screen {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-bg-alt);
+  background: var(--color-text);
   padding: 20px;
 }
 .login-card {
   background: #fff;
-  border: 1px solid var(--color-border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
-  padding: 36px 32px;
+  padding: 40px 36px;
   width: 100%;
-  max-width: 380px;
-  text-align: center;
+  max-width: 400px;
+  text-align: left;
 }
-.login-logo { height: 40px; margin: 0 auto 18px; display: block; }
-.login-card h1 { font-size: 1.15rem; margin-bottom: 6px; }
-.login-card .hint { font-size: 0.88rem; color: var(--color-text-light); margin-bottom: 22px; }
+.login-logo { height: 34px; margin-bottom: 24px; display: block; }
+.login-card h1 { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; color: var(--color-text); }
+.login-card .hint { font-size: 0.9rem; color: var(--color-text-light); margin-bottom: 26px; }
 .login-card .admin-field { text-align: left; }
+.login-card .admin-field label { color: var(--color-primary-dark); font-weight: 700; }
+.login-card .admin-field input {
+  background: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+}
+.login-card .admin-field input:focus {
+  background: #fff;
+  border-color: var(--color-primary);
+}
+.login-card .btn-block { font-weight: 700; margin-top: 4px; }
 .login-error {
   display: block;
   min-height: 1.2em;
@@ -239,6 +250,15 @@ body.admin-body {
   font-size: 0.84rem;
   margin-bottom: 10px;
 }
+.login-volver {
+  display: block;
+  text-align: center;
+  margin-top: 18px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+.login-volver:hover { color: var(--color-primary-dark); }
 
 @media (max-width: 640px) {
   .grid-2 { grid-template-columns: 1fr; }
